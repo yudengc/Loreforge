@@ -1,6 +1,6 @@
-# 快速启动指南
+# Loreforge 快速启动指南
 
-> 适用：Windows 10/11 x64，本机 / 内网单机运行。无需 Docker。  
+> Loreforge（本地知识引擎）适用：Windows 10/11 x64，本机 / 内网单机运行。无需 Docker。  
 > 当前验证环境：Windows 11 + Python 3.12 + 项目内 `.venv`。其他 Windows 电脑按本文从零安装即可。
 
 项目有四个页面入口（启动后访问）：
@@ -35,8 +35,8 @@
 ### 2.1 取得项目
 
 ```powershell
-git clone <你的仓库地址> 项目助手-本地复用版
-cd 项目助手-本地复用版
+git clone <你的仓库地址> loreforge
+cd loreforge
 ```
 
 如果拿到的是压缩包，解压后进入项目目录即可。项目内**不包含** `.venv/` 和 `data/`（模型缓存、知识库、版本、会话都在 `data/`，已被 `.gitignore` 排除）。
@@ -106,7 +106,7 @@ Invoke-RestMethod http://127.0.0.1:8790/api/stats
 ```json
 {
   "ok": true,
-  "name": "项目助手 · 本地复用版",
+  "name": "Loreforge",
   "version": "0.2.0",
   "llm_configured": false
 }
@@ -244,7 +244,7 @@ py -3.12 -m venv .venv
 把整个项目（含 `wheels/` 和 `data/models/hf/`）拷到内网机器；内网机器上执行：
 
 ```powershell
-cd 项目助手-本地复用版
+cd loreforge
 set REUSE_WHEELS=%CD%\wheels
 .\setup.cmd
 .\run.cmd

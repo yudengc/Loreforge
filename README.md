@@ -1,7 +1,7 @@
-# 项目助手 · 本地复用版 v0.2
+# Loreforge · 本地知识引擎 v0.2
 
-> 与 `D:\myself\项目助手\`（自研版）**完全独立**的新项目；旧项目未改动。  
-> 目标：尽量复用成熟开源轮子，做一个**完全本机/内网可运行、不依赖任何托管服务**的项目助手。
+> **Loreforge** 是一个与 `D:\myself\项目助手\`（自研版）**完全独立**的新项目；旧项目未改动。  
+> 目标：尽量复用成熟开源轮子，做一个**完全本机/内网可运行、不依赖任何托管服务**的项目知识引擎。
 
 当前版本：**v0.2** · 运行地址：**http://127.0.0.1:8790**
 
@@ -29,7 +29,7 @@
 新机器 / 换机请先看 **[启动指南](docs/QUICKSTART.md)**：先运行 `setup.cmd`（创建 `.venv`、安装依赖、准备模型缓存），再运行 `run.cmd`。已有环境可直接启动：
 
 ```powershell
-cd D:\myself\项目助手-本地复用版
+cd D:\myself\loreforge
 .\run.cmd
 ```
 
@@ -185,7 +185,7 @@ REUSE_LLM_TIMEOUT=180
 ## 7. 目录结构
 
 ```
-项目助手-本地复用版/
+loreforge/
 ├─ app/
 │  ├─ config.py          # 环境变量、路径；默认 HF 离线加载；PROMPTS_DB
 │  ├─ store.py           # LlamaIndex + Qdrant local + 本地 BGE + catalog + versions + knowledge_items
@@ -219,7 +219,7 @@ REUSE_LLM_TIMEOUT=180
 ## 8. 测试
 
 ```powershell
-cd D:\myself\项目助手-本地复用版
+cd D:\myself\loreforge
 $env:HF_HUB_OFFLINE='1'
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
@@ -239,7 +239,7 @@ $env:HF_HUB_OFFLINE='1'
 先确保 8790 服务与本地 LLM 网关已启动；需要 Chrome 和 Node.js >= 22（脚本用内置 WebSocket 直连 Chrome DevTools Protocol，不依赖 Playwright/npm 包）：
 
 ```powershell
-cd D:\myself\项目助手-本地复用版
+cd D:\myself\loreforge
 node tests\ui_runtime_e2e.mjs
 # 可选：指定地址 / Chrome 路径
 # node tests\ui_runtime_e2e.mjs http://127.0.0.1:8790

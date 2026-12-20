@@ -6,7 +6,7 @@ set "PIP_DISABLE_PIP_VERSION_CHECK=1"
 set "VENV_PY=.venv\Scripts\python.exe"
 
 echo ============================================================
-echo  Project Assistant - local setup
+echo  Loreforge - local setup
 echo ============================================================
 if exist "%VENV_PY%" goto :venv_ready
 

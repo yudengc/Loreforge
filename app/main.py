@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""FastAPI app for the local open-source-based project assistant."""
+"""FastAPI app for Loreforge, the local-first project knowledge engine."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -19,7 +19,7 @@ from .store import LocalKnowledgeStore
 ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT / "static"
 
-app = FastAPI(title="项目助手 · 本地复用版", version=__version__, description="LlamaIndex + Qdrant local + LangGraph + local BGE, all local.")
+app = FastAPI(title="Loreforge", version=__version__, description="LlamaIndex + Qdrant local + LangGraph + local BGE, all local.")
 prompts = PromptStore()
 store = LocalKnowledgeStore()
 assistant = AssistantGraph(store, prompts)
@@ -64,7 +64,7 @@ def _components():
 @app.get("/api/health")
 def health():
     return {
-        "ok": True, "name": "项目助手 · 本地复用版", "version": __version__,
+        "ok": True, "name": "Loreforge", "version": __version__,
         "components": ["llama-index", "qdrant-local", "langgraph", "sentence-transformers", "fastapi"],
         "embedding_cached": config.EMBED_CACHE.exists() and any(config.EMBED_CACHE.glob("models--*")),
         "llm_configured": config.llm_configured(),
@@ -208,13 +208,13 @@ README_SHELL = """<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>README · Project Assistant</title>
+  <title>README · Loreforge</title>
   <link rel="stylesheet" href="/static/readme.css">
 </head>
 <body class="doc-body">
   <header class="doc-header">
     <div class="doc-nav">
-      <a class="doc-brand" href="/"><span class="doc-mark">✦</span><span><b>Project Assistant</b><small>README</small></span></a>
+      <a class="doc-brand" href="/"><span class="doc-mark">✦</span><span><b>Loreforge</b><small>README</small></span></a>
       <nav class="doc-links"><a href="/">首页</a><a href="/#architecture">架构</a><a href="/assistant">项目助手</a><a href="/console">构建与配置</a><a href="/quickstart">启动指南</a><span class="doc-current">README</span></nav>
       <a class="doc-cta" href="/assistant">打开项目助手 →</a>
     </div>
@@ -227,7 +227,7 @@ README_SHELL = """<!doctype html>
     <article class="markdown-body">
 {{CONTENT}}
     </article>
-    <footer class="doc-footer"><span>Project Assistant · local reuse edition · v0.2</span><span><a href="/">首页</a> · <a href="/console">工作台</a> · <a href="/#architecture">架构</a></span></footer>
+    <footer class="doc-footer"><span>Loreforge · local reuse edition · v0.2</span><span><a href="/">首页</a> · <a href="/console">工作台</a> · <a href="/#architecture">架构</a></span></footer>
   </main>
 </body>
 </html>"""
@@ -255,7 +255,7 @@ def readme_page():
 
 QUICKSTART_SHELL = (
     README_SHELL
-    .replace("<title>README · Project Assistant</title>", "<title>启动指南 · Project Assistant</title>")
+    .replace("<title>README · Loreforge</title>", "<title>启动指南 · Loreforge</title>")
     .replace("<small>README</small>", "<small>启动指南</small>")
     .replace('<a href="/quickstart">启动指南</a><span class="doc-current">README</span>', '<span class="doc-current">启动指南</span>')
     .replace("<span>▤</span> README.md", "<span>▤</span> QUICKSTART.md")
