@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>构建与配置工作台 · Project Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="console-body">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.8 7.9-7 10-4.2-2.1-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M12 18h8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1V5z"/><path d="M12 6v14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v5M15 2v5M9 17v5M15 17v5M2 9h5M2 15h5M17 9h5M17 15h5"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M8 8h6a4 4 0 0 1 4 4"/></symbol>
+</defs></svg>
+
+<header class="console-header">
+  <div class="console-nav">
+    <a class="brand" href="/" aria-label="返回项目首页">
+      <span class="brand-mark"><svg class="ico"><use href="#i-spark"></use></svg></span>
+      <span class="brand-text"><strong>Project Assistant</strong><small>本地知识引擎</small></span>
+    </a>
+    <span class="console-slash">/</span>
+    <span class="console-current">构建与配置</span>
+    <nav class="console-links" aria-label="控制台导航">
+      <a href="/">首页</a>
+      <a href="/#architecture">架构</a>
+      <a href="/assistant">项目助手</a>
+      <a href="/readme">README</a>
+    </nav>
+    <div class="console-right">
+      <span class="console-local"><span class="pulse-dot"></span>LOCAL ONLY</span>
+      <a class="btn ghost small" href="/"><svg class="ico"><use href="#i-arrow"></use></svg>返回首页</a>
+    </div>
+  </div>
+</header>
+
+<main class="page console-page">
+  <section class="console-heading">
+    <div>
+      <div class="eyebrow">BUILD &amp; CONFIG · v0.2</div>
+      <h1>构建与配置工作台</h1>
+      <p>这是构建态：投喂资料、管理来源、配置 Prompt、回滚版本。日常问答在独立的运行态页面 <a href="/assistant" style="color:#4f46e5;font-weight:700;">项目助手 →</a>；所有数据都在本机 <b>data/</b> 目录。</p>
+    </div>
+    <div class="console-heading-side">
+      <a class="btn primary" href="/assistant"><svg class="ico"><use href="#i-message"></use></svg>打开运行态助手</a>
+      <span class="console-note">首次来？<a href="/readme">看 README</a> · <a href="/#architecture">看架构</a></span>
+    </div>
+  </section>
+
+  <section class="stats" id="stats">
+    <div class="stat"><div class="stat-top"><span class="k">本地来源</span><span class="stat-ico blue"><svg class="ico"><use href="#i-file"></use></svg></span></div><div class="n" id="stat-sources">—</div><div class="s" id="stat-sources-sub">—</div></div>
+    <div class="stat"><div class="stat-top"><span class="k">切片 chunks</span><span class="stat-ico violet"><svg class="ico"><use href="#i-layers"></use></svg></span></div><div class="n" id="stat-chunks">—</div><div class="s">LlamaIndex 切片</div></div>
+    <div class="stat"><div class="stat-top"><span class="k">知识卡片</span><span class="stat-ico teal"><svg class="ico"><use href="#i-spark"></use></svg></span></div><div class="n" id="stat-knowledge">—</div><div class="s">从原文抽取（需 LLM）</div></div>
+    <div class="stat"><div class="stat-top"><span class="k">Qdrant 向量点</span><span class="stat-ico amber"><svg class="ico"><use href="#i-db"></use></svg></span></div><div class="n" id="stat-points">—</div><div class="s">embedded local</div></div>
+    <div class="stat"><div class="stat-top"><span class="k">当前版本</span><span class="stat-ico green"><svg class="ico"><use href="#i-history"></use></svg></span></div><div class="n small-n" id="stat-version">—</div><div class="s" id="stat-version-sub">—</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card build-card">
+      <div class="card-head">
+        <div><div class="eyebrow">BUILD · 资料入库</div><h2>投喂资料</h2></div>
+        <span class="badge"><svg class="ico"><use href="#i-upload"></use></svg> LlamaIndex → Qdrant</span>
+      </div>
+      <p class="muted">把 Markdown、文本或代码直接粘贴进来，或读取本地文本文件。LlamaIndex 负责切片与检索编排，本地 BGE 负责中文向量嵌入，Qdrant local 负责存储；每次入库自动生成一个可回滚版本。</p>
+      <div class="form">
+        <div class="row2">
+          <label class="field">标题<input id="title" type="text" placeholder="例如：发布规范 / Windows 部署说明"></label>
+          <label class="field">内容类型
+            <select id="kind">
+              <option value="markdown">Markdown / 文档</option>
+              <option value="wiki">Wiki / 设计</option>
+              <option value="code">代码 / 配置</option>
+              <option value="chat">聊天 / 会议记录</option>
+              <option value="runbook">流程 / 经验</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">从文本文件读取（可选，Markdown / txt / 代码）<input id="file" type="file" accept=".md,.markdown,.txt,.py,.java,.js,.ts,.json,.yaml,.yml,.xml,.html,.css,.sql,.log"></label>
+        <label class="field">资料内容<textarea id="text" class="code" style="min-height:190px" placeholder="把采集好的资料粘贴到这里…"></textarea></label>
+        <div class="row">
+          <button id="ingest-btn" class="btn primary" type="button"><svg class="ico"><use href="#i-spark"></use></svg>切片 · 嵌入 · 写入本地 Qdrant</button>
+          <span id="ingest-msg" class="msg"></span>
+        </div>
+      </div>
+      <div class="section-head"><h3>来源列表</h3><span class="badge soft" id="source-count">0</span></div>
+      <div class="hintline">“抽取知识”会使用当前激活的「知识抽取 Prompt」调用本地 LLM；未配置时返回明确提示。移除来源只把它移出索引，原文与知识条目保留，可恢复或通过版本回滚。</div>
+      <div id="source-list" class="source-list"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <section class="card ask-card">
+      <div class="card-head">
+        <div><div class="eyebrow">RUN · 项目助手</div><h2>问项目助手</h2></div>
+        <span class="badge teal-badge"><svg class="ico"><use href="#i-message"></use></svg> LangGraph · RAG</span>
+      </div>
+      <p class="muted">当前路由规则：知识问题走 RAG 检索；实时工单 / CI / 审批状态提示需要源系统 API；问候直接回复。检索基于本地向量相似度；未配置本地 LLM 时返回证据模式。</p>
+      <div class="session-row">
+        <span class="badge soft" id="thread-badge">当前：新会话</span>
+        <button id="new-thread" class="btn ghost small" type="button"><svg class="ico"><use href="#i-history"></use></svg>重置会话</button>
+        <span class="session-hint">同一个 thread_id 会保留对话历史</span>
+      </div>
+      <label class="field">问题<textarea id="question" style="min-height:88px" placeholder="例如：什么时候可以上线？ / Windows 路径有空格怎么处理？"></textarea></label>
+      <div class="row">
+        <button id="ask-btn" class="btn primary teal" type="button"><svg class="ico"><use href="#i-search"></use></svg>提交给 LangGraph</button>
+        <span id="ask-msg" class="msg"></span>
+      </div>
+      <div class="try-row" id="try-row">
+        <span class="try-label">试试</span>
+        <button type="button" class="try-chip" data-question="什么时候可以上线？">什么时候可以上线？</button>
+        <button type="button" class="try-chip" data-question="Windows 路径有空格怎么处理？">Windows 路径有空格怎么处理？</button>
+        <button type="button" class="try-chip" data-question="现在工单状态怎么样？">现在工单状态怎么样？</button>
+      </div>
+      <div class="route-legend">
+        <span><i class="rdot knowledge"></i><b>knowledge</b> 检索知识库</span>
+        <span><i class="rdot direct"></i><b>direct</b> 问候 / 能力</span>
+        <span><i class="rdot live"></i><b>live_system</b> 需源系统</span>
+      </div>
+      <div id="answer-box" class="answer-box hidden">
+        <div class="answer-head"><span class="route-chip" id="route-chip">—</span><span class="route-reason" id="route-reason"></span></div>
+        <div id="answer-text" class="answer-text"></div>
+        <div class="evidence-head">检索证据 <span id="evidence-count"></span></div>
+        <div id="evidence-list" class="evidence-list"></div>
+        <div class="answer-foot" id="answer-foot"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" id="prompt-center">
+    <div class="section-heading">
+      <div><div class="eyebrow">PROMPT CENTER</div><h2>Prompt 配置中心</h2></div>
+      <p>像管理代码一样管理 Prompt：模板、Schema、模型与 temperature 都可版本化，随时切回旧版本。</p>
+    </div>
+    <div class="card panel-card">
+      <div class="card-head">
+        <div><h3 class="no-margin">版本化 Prompt</h3><p class="sub-copy">当前有 <b>knowledge_extract</b> 和 <b>answer_system</b> 两个 Prompt。保存产生新版本并激活；已入队的任务保留旧版本。</p></div>
+        <span class="badge">versioned · editable · reversible</span>
+      </div>
+      <div class="prompt-tabs" id="prompt-tabs"></div>
+      <div id="prompt-editor" class="prompt-editor"><div class="empty">正在读取 Prompt…</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="version-history">
+    <div class="section-heading">
+      <div><div class="eyebrow">VERSION HISTORY</div><h2>知识库版本历史</h2></div>
+      <p>每次入库、知识抽取、来源移除/恢复和回滚都会生成版本。回滚重建 Qdrant，回滚本身也记成新版本。</p>
+    </div>
+    <div class="card panel-card">
+      <div class="card-head">
+        <div><h3 class="no-margin">快照、回滚与审计</h3><p class="sub-copy">manifest 保存 sources + knowledge_items 逻辑快照；回滚后会从原文与知识卡片重建本地索引。</p></div>
+        <span class="badge soft" id="version-count">—</span>
+      </div>
+      <div id="version-list" class="version-list-main"><div class="empty">正在读取版本…</div></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div><b>Project Assistant · 本地知识引擎</b><span>LlamaIndex · Qdrant local · BGE-small-zh · LangGraph · FastAPI</span></div>
+    <div class="footer-meta"><span>127.0.0.1:8790</span><span>v0.2</span><a href="/">首页</a><a href="/readme">README</a></div>
+  </footer>
+</main>
+<div id="toast-root" class="toast-root"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

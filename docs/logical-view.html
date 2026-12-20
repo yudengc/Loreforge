@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目助手·本地复用版 — 逻辑视图</title>
+<style>
+  :root { --ink:#112743; --muted:#5d7490; --faint:#8598ae; --line:#d5e2f0; --blue:#2563d9; --teal:#0c8998; --amber:#b87319; --violet:#6c46b7; --mono:Consolas,"Cascadia Mono","Courier New",monospace; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:#eaf1f8; }
+  body { font-family:"Microsoft YaHei","Segoe UI","PingFang SC",sans-serif; color:var(--ink); font-size:16px; line-height:1.5; }
+  .canvas { width:2160px; padding:28px 34px 26px; background:radial-gradient(860px 380px at 5% 0%,rgba(37,99,217,.12),transparent 68%),radial-gradient(800px 400px at 96% 4%,rgba(12,137,152,.11),transparent 68%),linear-gradient(180deg,#edf4fb,#f7fafd 55%,#f7f4ed); }
+  .masthead { display:flex; justify-content:space-between; align-items:flex-start; gap:26px; margin-bottom:16px; }
+  .kicker { color:#58759c; font-size:13px; font-weight:800; letter-spacing:2px; margin-bottom:4px; }
+  h1 { margin:0; font-size:39px; letter-spacing:-.8px; line-height:1.2; color:#0f294d; }
+  .masthead p { margin:8px 0 0; max-width:1360px; color:#5a708b; font-size:16px; line-height:1.6; }
+  .legend { flex:0 0 auto; background:rgba(255,255,255,.88); border:1px solid #cfddeb; border-radius:14px; padding:13px 16px; min-width:330px; box-shadow:0 6px 22px rgba(20,47,86,.06); font-size:13px; color:#49627f; }
+  .legend-title { font-size:11px; font-weight:800; letter-spacing:1.4px; color:#7e90a8; margin-bottom:5px; }
+  .legend-row { display:flex; align-items:center; gap:8px; margin-top:4px; } .swatch { width:27px; height:0; border-top:3px solid #4f81d9; display:inline-block; } .swatch.dash { border-top:2px dashed #c18a3e; }
+  .band { background:rgba(255,255,255,.95); border:2px solid #c8dcf2; border-radius:21px; padding:16px 18px 18px; box-shadow:0 10px 30px rgba(20,45,80,.065); }
+  .band.runtime { border-color:#9fd8dc; background:linear-gradient(180deg,#f7feff,#fff); }
+  .band-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+  .band-num { flex:0 0 auto; width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800; color:#fff; background:linear-gradient(135deg,#2d70dd,#1b4ca4); box-shadow:0 6px 14px rgba(37,99,217,.22); }
+  .runtime .band-num { background:linear-gradient(135deg,#15a4ae,#0a6f7d); box-shadow:0 6px 14px rgba(12,137,152,.2); }
+  .band-title { flex:1; min-width:0; } .band-title .eyebrow { font-size:11px; font-weight:800; letter-spacing:1.6px; color:#6083ad; } .runtime .band-title .eyebrow { color:#228c98; }
+  .band-title h2 { margin:0; font-size:23px; color:#102d51; line-height:1.28; } .band-title p { margin:3px 0 0; font-size:13.5px; color:#647b95; }
+  .tag { flex:0 0 auto; padding:5px 11px; border-radius:999px; font-size:12px; font-weight:800; border:1px solid #c2d9f2; color:#265596; background:#eef6ff; white-space:nowrap; } .tag.green { border-color:#b8ddca; color:#1d6944; background:#effaf3; }
+  .logic-row { display:grid; grid-template-columns:1fr 38px 1fr 38px 1fr 38px 1.25fr 38px 1.15fr; align-items:stretch; }
+  .flow-arrow { display:flex; flex-direction:column; align-items:center; justify-content:center; color:#6493d2; font-size:22px; font-weight:800; line-height:1; padding-top:8px; }
+  .flow-arrow small { margin-top:5px; font-size:10.5px; font-weight:700; color:#8b9cb2; white-space:nowrap; }
+  .runtime .flow-arrow { color:#4ca4ae; } .runtime .flow-arrow small { color:#8aa4ad; }
+  .obj { background:#fff; border:1.5px solid #cbdcf1; border-radius:14px; padding:11px 13px 12px; box-shadow:0 4px 12px rgba(20,50,90,.035); min-width:0; display:flex; flex-direction:column; }
+  .runtime .obj { border-color:#b9dfe4; background:#fbffff; }
+  .obj .otop { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .obj .oname { font-size:16px; font-weight:800; color:#123255; line-height:1.3; } .obj .osub { margin-top:3px; font-size:11px; font-weight:700; letter-spacing:.5px; color:#738aa7; }
+  .obj .badge { flex:0 0 auto; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:#f0f6fe; border:1px solid #dbe8f6; color:#58769a; white-space:nowrap; }
+  .obj code, .obj .mono { font-family:var(--mono); font-size:11.5px; color:#375574; }
+  .fields { margin-top:7px; display:flex; flex-direction:column; gap:3px; font-size:12px; color:#506986; line-height:1.5; }
+  .fields b { color:#294c76; font-weight:700; } .fields .hl { color:#1d5ba6; } .runtime .fields .hl { color:#13727b; }
+  .obj .note { margin-top:auto; padding-top:8px; font-size:11.5px; color:#8194aa; line-height:1.5; }
+  .src { background:linear-gradient(180deg,#f7fbff,#fff); } .doc { background:linear-gradient(180deg,#f9fbff,#fff); } .emb { background:linear-gradient(180deg,#f9fafc,#fff); } .qdrant { background:linear-gradient(180deg,#fffaf1,#fff); border-color:#e6cd9e; }
+  .qdrant .oname { color:#7e5217; } .qdrant .osub { color:#a37f4a; }
+  .side-note { grid-column:9; background:#f7f4ff; border:1.5px dashed #d0bfee; border-radius:14px; padding:11px 13px; color:#69558d; font-size:12.5px; line-height:1.62; }
+  .side-note b { display:block; font-size:13px; color:#5a3f93; margin-bottom:4px; }
+  .bridge { display:grid; grid-template-columns:1fr 38px 1fr 38px 1fr 38px 1.25fr 38px 1.15fr; align-items:center; height:48px; }
+  .bridge .line { grid-column:7; display:flex; align-items:center; justify-content:center; gap:10px; color:#16808d; font-size:12.5px; font-weight:800; white-space:nowrap; }
+  .bridge .line::before, .bridge .line::after { content:""; flex:1; height:0; border-top:2px dashed #7bbfc6; } .bridge .line .down { font-size:22px; line-height:1; color:#13828f; }
+  .thread .oname { color:#523b8e; } .thread { background:linear-gradient(180deg,#faf7ff,#fff); border-color:#d9c9ef; } .thread .osub { color:#846da5; }
+  .turn { background:linear-gradient(180deg,#f8fbff,#fff); } .router { background:linear-gradient(180deg,#f7ffff,#fff); border-color:#b3dfe4; }
+  .retriever { background:linear-gradient(180deg,#f4fcfd,#fff); border-color:#a9d8df; } .answer-card { background:linear-gradient(180deg,#f7fffb,#fff); border-color:#b5dfce; }
+  .route-chip { display:inline-flex; align-items:center; border-radius:7px; padding:2px 7px; font-style:normal; font-size:11px; font-weight:700; margin-right:4px; }
+  .r-direct { color:#5e3ea7; background:#efe7ff; } .r-live { color:#91580d; background:#fff2d9; } .r-know { color:#116d78; background:#e2f8fa; }
+  .optional { display:inline-block; border:1px dashed #c59448; background:#fff8e9; color:#8d5b16; border-radius:7px; padding:2px 7px; font-size:11px; font-weight:700; }
+  .writeback { margin-top:7px; color:#8260a9; font-size:11.5px; }
+  .section-gap { height:14px; }
+  .rules { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:15px; }
+  .rule { background:rgba(255,255,255,.9); border:1px solid #d4e1ee; border-radius:13px; padding:11px 13px; }
+  .rule .rt { font-size:13px; font-weight:800; color:#2d507a; margin-bottom:3px; } .rule p { margin:0; font-size:12px; color:#687d96; line-height:1.55; } .rule.warn { border-color:#e5c994; background:#fffbf3; } .rule.warn .rt { color:#8e5e19; } .rule.warn p { color:#806e53; }
+  .footnote { margin-top:11px; display:flex; justify-content:space-between; gap:18px; color:#8e9bb0; font-size:11.5px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header class="masthead">
+    <div>
+      <div class="kicker">PROJECT ASSISTANT · LOCAL REUSE EDITION · LOGICAL VIEW</div>
+      <h1>项目助手 · 本地复用版 — 逻辑视图</h1>
+      <p>从资料到向量节点，从问题到证据回答：这是 v0.1 当前实现的概念对象、数据流向与基数关系（不是部署图，也不是功能路线图）。</p>
+    </div>
+    <div class="legend">
+      <div class="legend-title">图例 / LEGEND</div>
+      <div class="legend-row"><span class="swatch"></span>当前逻辑关系</div>
+      <div class="legend-row"><span class="swatch dash"></span>可选 / 下一阶段（非当前默认）</div>
+      <div class="legend-row" style="color:#8193a9;font-size:11.5px;">全部数据与模型均在本机运行</div>
+    </div>
+  </header>
+
+  <section class="band build">
+    <div class="band-head">
+      <div class="band-num">A</div>
+      <div class="band-title">
+        <div class="eyebrow">KNOWLEDGE DOMAIN · 知识域 / 构建态</div>
+        <h2>资料如何变成可检索的向量节点</h2>
+        <p>同一个来源 → 原始快照 + 来源目录 → LlamaIndex Document → 切片 Nodes → 本地 BGE 嵌入 → Qdrant Point</p>
+      </div>
+      <div class="tag green">v0.1 已实现</div>
+    </div>
+    <div class="logic-row">
+      <div class="obj src" style="grid-column:1">
+        <div class="otop"><div><div class="oname">Source</div><div class="osub">来源记录 · catalog.sqlite3</div></div><span class="badge">1 个来源</span></div>
+        <div class="fields"><span><b>字段：</b><code>id, title, kind, filename, sha256, text_chars, chunks, storage_path, created_at</code></span><span><b>原文：</b><code>Raw File → data/uploads/</code>（1:1）</span><span><b>唯一性：</b>按原文 <span class="hl">sha256</span> 去重；重复提交不再写入</span></div>
+        <div class="note">Source 是目录/身份锚点；检索结果里的 <code>source_id</code> 最终回溯到这里。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:2">→<small>1 : 1</small></div>
+      <div class="obj doc" style="grid-column:3">
+        <div class="otop"><div><div class="oname">Document → Nodes</div><div class="osub">LlamaIndex · 临时对象</div></div><span class="badge">1 : N chunks</span></div>
+        <div class="fields"><span><b>Document：</b><code>text + metadata</code></span><span><b>metadata：</b><code>source_id, title, filename, kind, sha256</code></span><span><b>切片：</b><code>SentenceSplitter(chunk_size=420, overlap=48)</code></span><span>每个 node 继承 metadata；当前样本 1 份文档 → 1 个 chunk（实际按长度变 N）</span></div>
+        <div class="note">Document/Node 只在本次入库内存中存在；持久化的是 Qdrant 的 point payload + 文本。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:4">→<small>1 : N</small></div>
+      <div class="obj emb" style="grid-column:5">
+        <div class="otop"><div><div class="oname">Embedding</div><div class="osub">BAAI/bge-small-zh-v1.5</div></div><span class="badge">本地 CPU</span></div>
+        <div class="fields"><span><b>运行时：</b>sentence-transformers + Torch CPU</span><span><b>向量：</b><span class="hl">512 维</span>，归一化</span><span><b>模型缓存：</b><code>data/models/hf → HF_HUB_OFFLINE=1</code></span><span><b>一致：</b>入库和查询用同一 embed_model</span></div>
+        <div class="note">文本语义相似度来自 BGE；Qdrant 只负责存向量和近邻检索。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:6">→<small>1 : 1</small></div>
+      <div class="obj qdrant" style="grid-column:7">
+        <div class="otop"><div><div class="oname">Qdrant Point</div><div class="osub">Vector + Payload · 本地 embedded</div></div><span class="badge">project_docs</span></div>
+        <div class="fields"><span><b>存储：</b><code>data/qdrant</code>（QdrantClient local mode）</span><span><b>vector：</b><code>float[512]</code></span><span><b>payload：</b><code>text, node_id, source_id, title, filename, kind, sha256</code></span><span><b>统计：</b><code>sources.chunks == qdrant_points</code></span></div>
+        <div class="note">vector 用于相似度；payload 用于返回证据并把命中关联回 Source / 原文。</div>
+      </div>
+      <div class="side-note">
+        <b>关联的关键</b>
+        Source 的 <code>source_id</code> 以及 <code>title / filename / sha256</code> 被写入每个 Node 的 metadata，再随向量一起进入 Qdrant payload。检索命中时，返回的不只是“相似文本”，还带有回到来源的路径。
+      </div>
+    </div>
+  </section>
+
+  <div class="bridge"><div class="line"><span>↓</span>top-k 向量相似度检索（默认 5）<span>查询用同一个 BGE 模型</span></div></div>
+
+  <section class="band runtime">
+    <div class="band-head">
+      <div class="band-num">B</div>
+      <div class="band-title">
+        <div class="eyebrow">CONVERSATION DOMAIN · 对话域 / 运行态</div>
+        <h2>问题如何被路由、检索、回答并记住</h2>
+        <p>Thread → Turn(Question) → Router → Retriever → Contexts → Answer/Citations；history 写回 Thread</p>
+      </div>
+      <div class="tag">LangGraph 状态图</div>
+    </div>
+    <div class="logic-row">
+      <div class="obj thread" style="grid-column:1">
+        <div class="otop"><div><div class="oname">Thread</div><div class="osub">会话 · SqliteSaver checkpointer</div></div><span class="badge">1 : N Turns</span></div>
+        <div class="fields"><span><b>标识：</b><code>thread_id</code>（浏览器 localStorage）</span><span><b>状态：</b><code>question, route, contexts, answer, citations, history, llm_used, top_k</code></span><span><b>持久化：</b><code>data/checkpoints.sqlite3</code></span><span><b>history：</b>最近 12 条消息（6 轮）</span></div>
+        <div class="note">“重置会话”= 新 thread_id；旧 checkpoint 仍保留在磁盘。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:2">→<small>1 : N</small></div>
+      <div class="obj turn" style="grid-column:3">
+        <div class="otop"><div><div class="oname">Turn / Question</div><div class="osub">本轮输入</div></div><span class="badge">question + top_k</span></div>
+        <div class="fields"><span><b>输入：</b><code>question</code>（必填）、<code>top_k</code>（可选，1–20）</span><span><b>新 turn：</b>只向 Graph 传 <code>question</code>、<code>top_k</code>；之前的 <code>history</code> 等由 checkpointer 恢复</span><span><b>返回：</b>route、route_reason、answer、citations、llm_used、turns</span></div>
+        <div class="note">没有问题的会话不会创建；空问题被 FastAPI 验证器直接拒绝。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:4">→<small>1 : 1 route</small></div>
+      <div class="obj router" style="grid-column:5">
+        <div class="otop"><div><div class="oname">Router</div><div class="osub">规则路由 · _classify()</div></div><span class="badge">route + reason</span></div>
+        <div class="fields"><span><span class="route-chip r-direct">direct</span>问候/你是谁/谢谢 → 直接回复</span><span><span class="route-chip r-live">live_system</span>工单状态/当前进度/CI结果等实时词 → 提示需源系统</span><span><span class="route-chip r-know">knowledge</span>默认 / 规范·流程·如何·方案 → 走检索</span><span>混合意图含“怎么处理”等知识问法 → 先 knowledge</span></div>
+        <div class="note">当前是关键词规则，不是 LLM 分类器；没有接入真实 Jira/CI 工具。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:6">→<small>route=knowledge</small></div>
+      <div class="obj retriever" style="grid-column:7">
+        <div class="otop"><div><div class="oname">Retriever</div><div class="osub">LlamaIndex · as_retriever</div></div><span class="badge">top_k = 5（默认）</span></div>
+        <div class="fields"><span><b>输入：</b><code>question</code> + <code>similarity_top_k</code></span><span><b>过程：</b>问题 → 同一 BGE → Qdrant local → 相似度 top-k</span><span><b>Context：</b><code>ref, text, score, title, filename, kind, source_id, node_id</code></span><span>collection 不存在时返回空列表，不报错</span></div>
+        <div class="note">这是“向量检索”，不是关键词 FTS；分数是向量相似度，不是相关概率。</div>
+      </div>
+      <div class="flow-arrow" style="grid-column:8">→<small>0..K contexts</small></div>
+      <div class="obj answer-card" style="grid-column:9">
+        <div class="otop"><div><div class="oname">Answer + Citations</div><div class="osub">证据模式 / 可选本地 LLM</div></div><span class="badge">llm_used: bool</span></div>
+        <div class="fields"><span><b>默认：</b>未配置 <code>REUSE_LLM_BASE_URL</code> → 证据模式，列出 top-k 证据与来源</span><span><b>可选：</b><span class="optional">下一阶段/可选</span> 配内网 ChatOpenAI → 证据 [1]..[K] + 最近 6 条 history → 带引用回答</span><span><b>失败：</b>LLM 调用异常 → 自动回退证据模式</span><span><b>输出：</b><code>answer, citations=contexts, llm_used</code></span></div>
+        <div class="writeback">↩ history 追加 user / assistant → 写回 Thread（checkpointer）</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules">
+    <div class="rule"><div class="rt">① 为什么能语义检索</div><p>入库与查询都使用同一个本地 BGE 模型，把文本映射到同一向量空间；Qdrant 做相似度 top-k。模型来自 <code>data/models/hf</code>，运行时离线。</p></div>
+    <div class="rule"><div class="rt">② 为什么能回到来源</div><p>Source 的 <code>source_id/title/filename/sha256</code> 进入每个 Node 的 metadata → Qdrant payload → Retriever 返回的 Context → Citations。结果自带来源，而不是孤立文本。</p></div>
+    <div class="rule"><div class="rt">③ 为什么有会话记忆</div><p>Thread 用 <code>thread_id</code> 标识；LangGraph 的状态（含 history、route、contexts、answer）由 SqliteSaver 落在 <code>checkpoints.sqlite3</code>。下一次同 thread 自动续接。</p></div>
+    <div class="rule warn"><div class="rt">④ 当前边界（不要误以为已有）</div><p>没有项目背景/prompt 注入、没有 knowledge/memory/skills 生命周期、没有自动发布/版本/回滚、没有文档更新/删除、没有 ACL/多用户、未接实时源系统、未接图片/复杂 PDF 解析、默认未接生成 LLM。</p></div>
+  </section>
+  <div class="footnote"><span>逻辑视图 · 基于 app/store.py、app/graph.py、app/main.py 的 v0.1 实现</span><span>本机 • 内网 • LlamaIndex + Qdrant local + BGE-small-zh + LangGraph + FastAPI</span></div>
+</div>
+</body>
+</html>

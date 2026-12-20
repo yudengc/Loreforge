@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目助手·本地复用版 — 架构图</title>
+<style>
+  :root { --ink:#112743; --muted:#5a718e; --line:#d4e1ef; --blue:#2463d9; --teal:#0c8998; --amber:#ad6d1b; --violet:#6a45b5; --green:#178364; --mono:Consolas,"Cascadia Mono","Courier New",monospace; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:#eaf1f8; }
+  body { font-family:"Microsoft YaHei","Segoe UI","PingFang SC",sans-serif; color:var(--ink); font-size:16px; line-height:1.5; }
+  .canvas { width:2160px; padding:28px 34px 26px; background:radial-gradient(900px 420px at 4% 0%,rgba(37,99,217,.13),transparent 68%),radial-gradient(860px 420px at 97% 6%,rgba(12,137,152,.11),transparent 68%),linear-gradient(180deg,#edf4fb,#f7fafd 52%,#f6f3ec); }
+  .masthead { display:flex; justify-content:space-between; align-items:flex-start; gap:26px; margin-bottom:14px; }
+  .kicker { color:#58769c; font-size:13px; font-weight:800; letter-spacing:2px; margin-bottom:4px; }
+  h1 { margin:0; font-size:39px; line-height:1.2; letter-spacing:-.8px; color:#0f294d; }
+  .masthead p { margin:8px 0 0; max-width:1390px; color:#5c728d; font-size:16px; line-height:1.6; }
+  .legend { flex:0 0 auto; background:rgba(255,255,255,.9); border:1px solid #cfddeb; border-radius:14px; padding:12px 16px; min-width:330px; box-shadow:0 6px 22px rgba(20,47,86,.06); font-size:12.5px; color:#4b6380; }
+  .legend-title { font-size:11px; font-weight:800; letter-spacing:1.4px; color:#7e90a8; margin-bottom:5px; }
+  .legend-row { display:flex; align-items:center; gap:8px; margin-top:4px; } .line-ico { width:25px; height:0; border-top:3px solid #4d7fd8; display:inline-block; } .line-ico.dash { border-top:2px dashed #bf903e; } .dot { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:5px; }
+  .actor-row { display:flex; align-items:center; gap:12px; margin:10px 0 8px; }
+  .actor { display:flex; align-items:center; gap:12px; background:#102d55; color:#eef8ff; border-radius:14px; padding:10px 16px; box-shadow:0 6px 20px rgba(17,44,84,.16); min-width:430px; }
+  .actor .ico { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#60a5fa,#2563eb); display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .actor b { font-size:15px; display:block; } .actor small { font-size:11.5px; color:#a9c8ef; display:block; }
+  .actor-arrow { color:#547ba7; font-weight:800; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .http-chip { font-family:var(--mono); font-size:11.5px; color:#395c88; background:#f4f9ff; border:1px solid #cbdcf0; border-radius:999px; padding:4px 10px; }
+  .actor-note { margin-left:auto; color:#7d91a9; font-size:12px; text-align:right; line-height:1.55; }
+  .local-boundary { position:relative; border:2px solid #a9c7e8; border-radius:22px; background:rgba(250,253,255,.8); padding:20px 18px 17px; box-shadow:0 10px 30px rgba(20,48,86,.06); }
+  .boundary-label { position:absolute; top:-13px; left:22px; background:#eaf3ff; border:1px solid #a9c7e8; border-radius:999px; padding:3px 12px; font-size:11.5px; font-weight:800; letter-spacing:.6px; color:#27548f; }
+  .gateway { background:linear-gradient(135deg,#173f77,#2562ac); color:#eef6ff; border-radius:16px; padding:13px 18px 14px; display:flex; align-items:flex-start; gap:18px; box-shadow:0 9px 22px rgba(29,78,144,.2); }
+  .gateway .g-title { flex:0 0 auto; padding-right:16px; border-right:1px solid rgba(193,220,255,.26); }
+  .gateway h2 { margin:0; font-size:19px; letter-spacing:-.2px; } .gateway .sub { margin-top:3px; font-size:11.5px; color:#b6d3f7; }
+  .gw-endpoints { flex:1; display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+  .ep { font-family:var(--mono); font-size:12px; border:1px solid rgba(175,211,255,.32); background:rgba(255,255,255,.1); border-radius:8px; padding:4px 9px; color:#e6f3ff; white-space:nowrap; }
+  .ep small { display:block; font-family:"Microsoft YaHei",sans-serif; font-size:10.5px; color:#a9c6e9; margin-top:1px; }
+  .down-band { display:flex; align-items:center; justify-content:center; gap:10px; height:38px; color:#5579a5; font-size:12px; font-weight:700; }
+  .down-band .arrow { font-size:21px; line-height:1; color:#3c80cd; }
+  .components { display:grid; grid-template-columns:minmax(0,1.04fr) 86px minmax(0,1.04fr) 96px minmax(0,.78fr); gap:0; align-items:stretch; }
+  .component { background:#fff; border:1.7px solid #bcd7f1; border-radius:16px; padding:12px 14px 13px; box-shadow:0 5px 16px rgba(20,49,88,.045); display:flex; flex-direction:column; min-width:0; }
+  .component.store { border-color:#b8d6f2; background:linear-gradient(180deg,#f8fbff,#fff); }
+  .component.graph { border-color:#a9d9df; background:linear-gradient(180deg,#f6fdfe,#fff); }
+  .comp-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .comp-title { display:flex; align-items:center; gap:8px; } .comp-ico { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; color:#fff; background:#2d6cd5; }
+  .graph .comp-ico { background:#0e8e9b; }
+  .comp-title h3 { margin:0; font-size:16px; color:#123259; } .graph .comp-title h3 { color:#0e4e58; }
+  .comp-file { color:#7d91aa; font-size:11px; font-family:var(--mono); margin-top:2px; }
+  .comp-tag { font-size:10.5px; font-weight:700; border-radius:6px; padding:2px 7px; background:#eaf3ff; border:1px solid #d2e2f5; color:#2e5a95; white-space:nowrap; } .graph .comp-tag { background:#e5f8fa; border-color:#c4e7eb; color:#146a74; }
+  .subbox { background:#f7fbff; border:1px solid #d9e8f6; border-radius:10px; padding:8px 10px; margin-top:6px; font-size:12px; color:#466584; line-height:1.55; }
+  .graph .subbox { background:#f5fdfe; border-color:#d2ebee; color:#395e64; }
+  .subbox b { color:#264a73; font-size:12.5px; } .graph .subbox b { color:#195a63; } .subbox code { font-family:var(--mono); font-size:11px; color:#3c5b7c; } .graph .subbox code { color:#2a6068; }
+  .subbox .mini-flow { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:11px; color:#5b7697; }
+  .subbox .mini-flow i { font-style:normal; color:#7a9bbe; } .mini-chip { background:#fff; border:1px solid #d5e4f5; border-radius:5px; padding:1px 5px; font-size:10.5px; color:#2f578a; } .graph .mini-chip { border-color:#cbe5e9; color:#1a6872; background:#fbffff; }
+  .connector { display:flex; flex-direction:column; align-items:center; justify-content:center; color:#5e7c9f; text-align:center; gap:4px; padding:0 3px; }
+  .connector .big { font-size:24px; line-height:1; font-weight:800; color:#4a87bd; } .connector small { font-size:10.5px; line-height:1.35; color:#7d93ab; font-weight:700; }
+  .external-llm { background:#fffcf5; border:1.8px dashed #d2a75f; border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; justify-content:center; }
+  .external-llm h3 { margin:0; font-size:15px; color:#8b5b15; } .external-llm .sub { margin-top:3px; font-size:11px; color:#9a7b4c; font-weight:700; letter-spacing:.4px; }
+  .external-llm p { margin:7px 0 0; color:#766348; font-size:12px; line-height:1.55; } .external-llm code { font-family:var(--mono); font-size:11px; color:#7a5c2e; } .external-llm .opt-label { display:inline-block; margin-top:7px; align-self:flex-start; background:#ffefd2; border:1px solid #e8c787; border-radius:6px; padding:2px 7px; font-size:10.5px; font-weight:700; color:#966117; }
+  .resource-down { display:grid; grid-template-columns:1.04fr 86px 1.04fr 96px .78fr; height:40px; align-items:center; }
+  .r-arrow { text-align:center; color:#5584b6; font-size:20px; line-height:1; font-weight:800; } .r-label { text-align:center; font-size:10.5px; color:#7f95ac; font-weight:700; margin-top:2px; }
+  .resources { display:grid; grid-template-columns:1.07fr 1.07fr 1fr 1.05fr 1.12fr; gap:10px; }
+  .res { border-radius:13px; padding:10px 12px; border:1.4px solid #d7e3ee; background:#fcfdff; min-width:0; }
+  .res h4 { margin:0; font-size:13.5px; color:#2e4f76; } .res .rp { font-family:var(--mono); font-size:11px; color:#5c7897; margin-top:3px; word-break:break-word; } .res p { margin:5px 0 0; font-size:11.5px; color:#7488a0; line-height:1.5; }
+  .res.qdrant { background:#fffbf3; border-color:#e5cc9d; } .res.qdrant h4 { color:#80541c; } .res.qdrant .rp { color:#8e703c; }
+  .res.model { background:#f8f4ff; border-color:#d6c5ef; } .res.model h4 { color:#61429f; } .res.model .rp { color:#746190; }
+  .res.checkpoint { background:#f6fcff; border-color:#c0e0e8; } .res.checkpoint h4 { color:#155c68; } .res.checkpoint .rp { color:#3c7881; }
+  .below { display:grid; grid-template-columns:1.25fr 1.25fr 1fr 1fr; gap:11px; margin-top:14px; }
+  .next { border:1.4px dashed #d5c2a1; background:rgba(255,251,244,.8); border-radius:13px; padding:9px 12px; color:#796345; }
+  .next b { display:block; color:#855b21; font-size:12.5px; margin-bottom:2px; } .next span { font-size:11.5px; line-height:1.5; display:block; }
+  .footnote { margin-top:10px; display:flex; justify-content:space-between; gap:18px; color:#8e9bb0; font-size:11.5px; } .footnote b { color:#526e8f; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header class="masthead">
+    <div>
+      <div class="kicker">PROJECT ASSISTANT · LOCAL REUSE EDITION · ARCHITECTURE VIEW</div>
+      <h1>项目助手 · 本地复用版 — 架构图</h1>
+      <p>一个本机 Uvicorn/FastAPI 进程，把 LlamaIndex、Qdrant local、本地 BGE、LangGraph 和 SQLite 检查点连成一条闭环；默认不调用任何托管服务。</p>
+    </div>
+    <div class="legend">
+      <div class="legend-title">图例 / LEGEND</div>
+      <div class="legend-row"><span class="line-ico"></span>已实现组件 / 数据流</div>
+      <div class="legend-row"><span class="line-ico dash"></span>可选 / 下一阶段（未安装或未启用）</div>
+      <div class="legend-row" style="font-size:11.5px;"><span class="dot" style="background:#2563d9"></span>API <span class="dot" style="background:#0c8998;margin-left:8px"></span>运行图 <span class="dot" style="background:#ad6d1b;margin-left:8px"></span>本地存储 <span class="dot" style="background:#6a45b5;margin-left:8px"></span>模型</div>
+    </div>
+  </header>
+
+  <div class="actor-row">
+    <div class="actor"><div class="ico">◉</div><div><b>项目成员 · 浏览器 / 本地脚本</b><small>项目全员：PM · 开发 · 测试 · BA · SE · 运营</small></div></div>
+    <div class="actor-arrow"><span>HTTP JSON + 静态页面</span><span style="font-size:20px;">→</span></div>
+    <div class="http-chip">http://127.0.0.1:8790</div>
+    <div class="actor-note">默认只监听 127.0.0.1<br>内网部署时仍建议放在反向代理/内网网关后</div>
+  </div>
+
+  <div class="local-boundary">
+    <div class="boundary-label">LOCAL / INTRANET BOUNDARY · 单进程 Python · 不需要 Docker</div>
+
+    <div class="gateway">
+      <div class="g-title"><h2>FastAPI + Uvicorn</h2><div class="sub">app/main.py · 本地 API 网关 + 静态控制台</div></div>
+      <div class="gw-endpoints">
+        <div class="ep">GET /api/health<small>健康检查</small></div>
+        <div class="ep">GET /api/stats<small>来源 / chunks / 向量点</small></div>
+        <div class="ep">GET /api/sources<small>来源目录</small></div>
+        <div class="ep">POST /api/ingest<small>title, text, kind → 入库</small></div>
+        <div class="ep">POST /api/ask<small>question, thread_id, top_k</small></div>
+        <div class="ep">GET / + /static/*<small>控制台 UI</small></div>
+      </div>
+    </div>
+
+    <div class="down-band"><span class="arrow">↓</span><span>函数调用：ingest → LocalKnowledgeStore.ingest_text()　|　ask → AssistantGraph.ask()</span><span class="arrow">↓</span></div>
+
+    <div class="components">
+      <div class="component store">
+        <div class="comp-head">
+          <div><div class="comp-title"><div class="comp-ico">▤</div><h3>LocalKnowledgeStore</h3></div><div class="comp-file">app/store.py · 构建态 + 检索服务</div></div>
+          <span class="comp-tag">LlamaIndex · Qdrant</span>
+        </div>
+        <div class="subbox"><b>ingest_text() · 构建</b>
+          <div class="mini-flow"><span class="mini-chip">Document + metadata</span><i>→</i><span class="mini-chip">SentenceSplitter</span><i>→</i><span class="mini-chip">BGE 512d</span><i>→</i><span class="mini-chip">VectorStoreIndex</span><i>→</i><span class="mini-chip">QdrantVectorStore</span></div>
+          <div style="margin-top:4px;">先查 <code>catalog.sha256</code> 去重；原文落 <code>data/uploads</code>；切片入库后回写 chunks 数。</div>
+        </div>
+        <div class="subbox"><b>retrieve(query, top_k) · 检索</b>
+          <div style="margin-top:3px;"><code>index.as_retriever(similarity_top_k)</code> → 查询向量 → Qdrant local top-k → 返回 <code>Context</code>（text、title、score、source_id、node_id）。collection 不存在时返回空。</div>
+        </div>
+        <div class="subbox" style="background:#fafbfd;"><b>本地目录 / 统计</b> <code>list_sources()</code> · <code>stats()</code> · <code>sha256</code> 去重 · <code>data/catalog.sqlite3</code></div>
+      </div>
+
+      <div class="connector"><div class="big">⇄</div><small>store.retrieve()<br>被 retrieve node 调用</small></div>
+
+      <div class="component graph">
+        <div class="comp-head">
+          <div><div class="comp-title"><div class="comp-ico">◇</div><h3>AssistantGraph</h3></div><div class="comp-file">app/graph.py · 运行态 LangGraph StateGraph</div></div>
+          <span class="comp-tag">LangGraph · StateGraph</span>
+        </div>
+        <div class="subbox"><b>AskState（按 thread 保存）</b>
+          <code>question, top_k, history, route, route_reason, contexts, answer, citations, llm_used</code>
+        </div>
+        <div class="subbox"><b>Nodes · Edges</b>
+          <div class="mini-flow"><span class="mini-chip">START</span><i>→</i><span class="mini-chip">router</span><i>→</i><span class="mini-chip">retrieve</span><i>→</i><span class="mini-chip">answer</span><i>→</i><span class="mini-chip">END</span></div>
+          <div style="margin-top:4px;"><code>router</code> 规则：<b>direct</b>（问候）/ <b>knowledge</b>（检索，默认）/ <b>live_system</b>（实时词，提示走源系统）。<code>direct</code>、<code>live_system</code> 亦有直接到 END 的分支。</div>
+        </div>
+        <div class="subbox"><b>answer node · 回答/证据</b>
+          <div style="margin-top:3px;"><code>contexts</code> 为空 → 无依据提示；未配 LLM → 证据模式；<span class="mini-chip">REUSE_LLM_BASE_URL</span> → ChatOpenAI + 最近 history → 带 [1]..[K] 引用回答；失败回退证据模式。</div>
+        </div>
+        <div class="subbox" style="background:#f6fcfd;"><b>会话检查点</b> <code>SqliteSaver(thread_id)</code> → <code>data/checkpoints.sqlite3</code></div>
+      </div>
+
+      <div class="connector"><div class="big">⇢</div><small>可选<br>HTTP</small></div>
+
+      <div class="external-llm">
+        <h3>内网 LLM 端点</h3><div class="sub">OPTIONAL · OPENAI-COMPATIBLE</div>
+        <p><code>REUSE_LLM_BASE_URL</code><br><code>REUSE_LLM_API_KEY</code>（可选）<br><code>REUSE_LLM_MODEL</code></p>
+        <p>仅当配置时才由 <code>answer</code> 节点调用；可以是内网 vLLM / SGLang / 本地 DeepSeek 网关。调用失败自动回退证据模式。</p>
+        <span class="opt-label">当前默认：未配置 → 证据模式</span>
+      </div>
+    </div>
+
+    <div class="resource-down">
+      <div><div class="r-label">embed · upsert · query</div><div class="r-arrow">↓</div></div>
+      <div></div>
+      <div><div class="r-label">读取 contexts / 追加 history</div><div class="r-arrow">↓</div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+    <div class="resources">
+      <div class="res qdrant"><h4>Qdrant local</h4><div class="rp">data/qdrant/ · collection project_docs</div><p>嵌入式向量库：vector[512] + payload（text/title/source_id/…）；点数量 = catalog 中 chunks 数。</p></div>
+      <div class="res"><h4>原文与来源目录</h4><div class="rp">data/uploads/ · data/catalog.sqlite3</div><p>原始文本快照；来源元数据、sha256、chunks、storage_path、created_at。</p></div>
+      <div class="res checkpoint"><h4>会话检查点</h4><div class="rp">data/checkpoints.sqlite3</div><p>LangGraph <code>SqliteSaver</code>，按 <code>thread_id</code> 保存 state/history。</p></div>
+      <div class="res model"><h4>BGE 模型缓存</h4><div class="rp">data/models/hf/ · HF_HUB_OFFLINE=1</div><p>BAAI/bge-small-zh-v1.5（512 维），sentence-transformers + Torch CPU；入库/查询共用。</p></div>
+      <div class="res"><h4>Python 运行时</h4><div class="rp">.venv/ · Python 3.12 · requirements.txt</div><p>单进程 Uvicorn/FastAPI；无 Docker；<code>run.cmd</code> 启动，端口 8790。</p></div>
+    </div>
+  </div>
+
+  <div class="below">
+    <div class="next"><b>下一阶段可插拔 · 解析层</b><span>Docling / MinerU / PaddleOCR → 生成 Document/text，再进入同一个 ingest 流程；当前仅支持文本类输入。</span></div>
+    <div class="next"><b>下一阶段可插拔 · 服务端</b><span>Qdrant Server（多进程/高并发可切换，LlamaIndex 接口基本不变）；Docker/WSL 可用后再考虑 RAGFlow/Onyx 整栈。</span></div>
+    <div class="next"><b>下一阶段 · 可观测/评测</b><span>自托管 Langfuse + Ragas/Promptfoo；当前只有本地 API 日志与内置证据分数。</span></div>
+    <div class="next"><b>下一阶段 · 治理与运行时</b><span>OpenFGA/ACL、真实 Jira/CI/工单 API 工具、项目背景/记忆/技能；当前均未实现。</span></div>
+  </div>
+
+  <div class="footnote"><span><b>已实现且已跑通：</b>控制台入库 → LlamaIndex/BGE/Qdrant local 检索 → LangGraph 三路路由 → 证据模式回答/可选内网 LLM → SQLite 会话检查点</span><span>本地复用版 v0.1 · 运行地址 http://127.0.0.1:8790 · 旧服务已停</span></div>
+</div>
+</body>
+</html>

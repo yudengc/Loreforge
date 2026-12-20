@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目助手 · 运行态</title>
+  <link rel="stylesheet" href="/static/assistant.css">
+</head>
+<body class="assistant-body">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.8 7.9-7 10-4.2-2.1-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1V5z"/><path d="M12 6v14"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v5M15 2v5M9 17v5M15 17v5M2 9h5M2 15h5M17 9h5M17 15h5"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M12 18h8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M8 9l4 4 4-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+</defs></svg>
+
+<header class="rt-header">
+  <div class="rt-nav">
+    <a class="brand" href="/" aria-label="返回项目首页">
+      <span class="brand-mark"><svg class="ico"><use href="#i-spark"></use></svg></span>
+      <span class="brand-text"><strong>Project Assistant</strong><small>本地知识引擎</small></span>
+    </a>
+    <span class="rt-slash">/</span>
+    <span class="rt-current">运行态 · 项目助手</span>
+    <nav class="rt-links" aria-label="运行态导航">
+      <a href="/">首页</a>
+      <a href="/#architecture">架构</a>
+      <a href="/console">构建与配置</a>
+      <a href="/readme">README</a>
+    </nav>
+    <div class="rt-right">
+      <span class="rt-local"><span class="pulse-dot"></span>LOCAL KNOWLEDGE</span>
+      <a class="rt-config-link" href="/console"><svg class="ico"><use href="#i-layers"></use></svg>配置知识库</a>
+    </div>
+  </div>
+</header>
+
+<div class="rt-shell">
+  <aside class="rt-side">
+    <div class="rt-side-brand">
+      <span class="rt-orb"><svg class="ico"><use href="#i-spark"></use></svg></span>
+      <div><h2>项目助手</h2><p>先检索，再回答。</p></div>
+    </div>
+
+    <button class="rt-new" id="new-chat" type="button"><svg class="ico"><use href="#i-plus"></use></svg>新对话</button>
+
+    <div class="rt-side-block">
+      <div class="rt-side-label">当前知识库</div>
+      <dl class="rt-stats">
+        <div><dt>来源</dt><dd id="rt-sources">—</dd></div>
+        <div><dt>知识库版本</dt><dd id="rt-version">—</dd></div>
+        <div><dt>回答引擎</dt><dd id="rt-llm">—</dd></div>
+      </dl>
+    </div>
+
+    <div class="rt-side-block">
+      <div class="rt-side-label">怎么问更好</div>
+      <ul class="rt-tips">
+        <li><svg class="ico"><use href="#i-check"></use></svg>问规则、流程、原因、做法</li>
+        <li><svg class="ico"><use href="#i-check"></use></svg>展开引用，核对原文</li>
+        <li><svg class="ico"><use href="#i-check"></use></svg>实时工单 / CI 状态请走源系统</li>
+      </ul>
+    </div>
+
+    <div class="rt-side-foot">
+      <div class="rt-tip-card">
+        <div class="rt-tip-title"><svg class="ico"><use href="#i-layers"></use></svg>资料不够？</div>
+        <p>去构建与配置工作台投喂资料、调整 Prompt 或回滚版本。</p>
+        <a href="/console">打开工作台 <svg class="ico"><use href="#i-arrow"></use></svg></a>
+      </div>
+      <div class="rt-local-note"><svg class="ico"><use href="#i-lock"></use></svg>本地知识库 · 本机网关 · 无云端依赖</div>
+    </div>
+  </aside>
+
+  <section class="rt-main">
+    <div class="rt-main-head">
+      <div class="rt-head-title">
+        <span class="rt-head-avatar"><svg class="ico"><use href="#i-spark"></use></svg></span>
+        <div><h1>项目助手</h1><p>基于本地知识库回答，每个结论都带引用</p></div>
+      </div>
+      <div class="rt-head-right">
+        <span class="rt-mode-pill" id="rt-mode-pill"><span class="dot"></span><span id="rt-mode-text">—</span></span>
+        <span class="rt-session-pill" id="rt-session-label">新对话</span>
+        <button class="rt-top-new" id="new-chat-top" type="button"><svg class="ico"><use href="#i-plus"></use></svg>新对话</button>
+      </div>
+    </div>
+
+    <div class="rt-messages" id="rt-messages" aria-live="polite"><!-- rendered by assistant.js --></div>
+
+    <div class="rt-composer-wrap">
+      <div class="rt-composer">
+        <textarea id="rt-input" rows="1" placeholder="问点什么… 例如：什么时候可以上线？" autocomplete="off"></textarea>
+        <button id="rt-send" class="rt-send" type="button"><svg class="ico"><use href="#i-arrow"></use></svg>发送</button>
+      </div>
+      <div class="rt-composer-foot">
+        <span><b>Enter</b> 发送 · <b>Shift + Enter</b> 换行 · 回答会附带本地知识库引用</span>
+        <span class="rt-foot-right"><svg class="ico"><use href="#i-shield"></use></svg>先证据，后回答</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="rt-toast-root" class="rt-toast-root"></div>
+<script src="/static/assistant.js"></script>
+</body>
+</html>
