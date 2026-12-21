@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from langchain_core.messages import AIMessage, ToolMessage
+
 ROOT = Path(__file__).resolve().parent.parent
 TMP = ROOT / ".test-runtime" / f"run-{os.getpid()}"
 TMP.mkdir(parents=True, exist_ok=True)
@@ -18,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.store import LocalKnowledgeStore  # noqa: E402
 from app.graph import AssistantGraph  # noqa: E402
+from app.agentic import AgenticRAG  # noqa: E402
 from app.extraction import KnowledgeExtractor, validate_extract_result  # noqa: E402
 
 
@@ -33,6 +36,37 @@ DOC2 = """# Windows 发布注意事项
 Windows 发布脚本中项目路径包含空格时，调用外部命令必须用引号包裹路径，或者使用参数数组传参。
 否则路径在第一个空格处被截断，导致部署失败。
 """
+
+
+class AgenticFakeModel:
+    """Scripted tool-calling model: search_docs -> propose_knowledge -> final answer."""
+
+    def invoke(self, messages):
+        last = messages[-1]
+        if isinstance(last, ToolMessage):
+            data = json.loads(last.content)
+            if last.name == "search_docs":
+                results = data.get("results") or []
+                source_id = results[0]["source_id"] if results else 1
+                return AIMessage(content="", tool_calls=[{
+                    "name": "propose_knowledge",
+                    "args": {
+                        "title": "发布窗口为每周四20:00-22:00",
+                        "kind": "rule",
+                        "statement": "发布窗口为每周四 20:00-22:00；除紧急修复外不得在其他时间上线。",
+                        "source_id": source_id,
+                        "evidence_quote": "发布窗口为每周四 20:00-22:00。",
+                        "roles": ["pm", "dev", "ops"],
+                        "confidence": 0.95,
+                    },
+                    "id": "call-propose",
+                    "type": "tool_call",
+                }])
+            if last.name == "propose_knowledge":
+                return AIMessage(content=f"审批结果：{data.get('status')}。依据 [1]。")
+        return AIMessage(content="", tool_calls=[{
+            "name": "search_docs", "args": {"query": "发布窗口 上线时间"}, "id": "call-search", "type": "tool_call",
+        }])
 
 
 class ReuseAssistantSmokeTest(unittest.TestCase):
@@ -195,6 +229,46 @@ class ReuseAssistantSmokeTest(unittest.TestCase):
         self.assertEqual(self.store.stats()["sources"], 2)
         self.assertNotEqual(after_extract_version, self.store.stats()["current_version_id"])
         self.assertTrue(all(c.get("entry_type") != "knowledge" for c in self.store.retrieve("Windows 路径有空格怎么办？", top_k=10)))
+
+    def test_z_agentic_rag_tool_loop_and_human_approval(self):
+        """Search -> propose -> interrupt -> resume; write only after human approval."""
+        rag = AgenticRAG(self.store, self.graph.prompts)
+        before_items = self.store.stats()["knowledge_items"]
+        before_version = self.store.stats()["current_version_id"]
+
+        tid = "agentic-test-approve"
+        fake = AgenticFakeModel()
+        pending = rag.ask("把发布窗口这条规则写入知识库", thread_id=tid, model=fake)
+        self.assertEqual(pending["status"], "interrupted")
+        self.assertEqual(pending["interrupt"]["value"]["type"], "knowledge_write")
+        self.assertEqual(pending["interrupt"]["value"]["proposal"]["source_id"], self.ingest1["source"]["id"])
+        self.assertEqual(pending["interrupt"]["value"]["proposal"]["title"], "发布窗口为每周四20:00-22:00")
+        self.assertEqual(pending["answer"], "")
+        self.assertTrue(any(t.get("name") == "search_docs" for t in pending["trace"]))
+        # No write before approval.
+        self.assertEqual(self.store.stats()["knowledge_items"], before_items)
+        self.assertEqual(self.store.stats()["current_version_id"], before_version)
+
+        done = rag.resume(tid, approved=True, comment="测试批准", model=fake)
+        self.assertEqual(done["status"], "completed")
+        self.assertIn("approved", done["answer"])
+        self.assertEqual(self.store.stats()["knowledge_items"], before_items + 1)
+        self.assertNotEqual(self.store.stats()["current_version_id"], before_version)
+        self.assertTrue(any(t.get("type") == "approval" and t.get("decision") == "approved" for t in done["trace"]))
+        self.assertTrue(any(t.get("version_id") for t in done["trace"] if t.get("type") == "approval"))
+        self.assertIn("发布窗口为每周四20:00-22:00", [c["title"] for c in self.store.list_knowledge()])
+
+        # Rejecting a second proposal must not change the corpus.
+        tid2 = "agentic-test-reject"
+        fake2 = AgenticFakeModel()
+        pending2 = rag.ask("再写一次这条规则", thread_id=tid2, model=fake2)
+        self.assertEqual(pending2["status"], "interrupted")
+        count_before_reject = self.store.stats()["knowledge_items"]
+        done2 = rag.resume(tid2, approved=False, comment="暂不写入", model=fake2)
+        self.assertEqual(done2["status"], "completed")
+        self.assertIn("rejected", done2["answer"])
+        self.assertEqual(self.store.stats()["knowledge_items"], count_before_reject)
+        self.assertTrue(any(t.get("type") == "approval" and t.get("decision") == "rejected" for t in done2["trace"]))
 
 
 if __name__ == "__main__":

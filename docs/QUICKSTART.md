@@ -71,7 +71,8 @@ cd loreforge
 1. 打开 `/console`，在“投喂资料”里粘贴一份项目文档并写入本地 Qdrant；
 2. 打开 `/assistant`，点击推荐问题或直接提问；
 3. 回答下方展开引用，核对来源；
-4. `/console` 底部“知识库版本历史”可以回滚；`Prompt 配置中心` 可以改回答 / 抽取 Prompt。
+4. `/console` 底部“知识库版本历史”可以回滚；`Prompt 配置中心` 可以改回答 / 抽取 / Agentic Prompt。
+5. `/assistant` 输入区上方可以切换“标准 RAG / Agentic RAG”。Agentic 模式需要配置 LLM；它可以多步检索并提议写入知识卡片，写入前会暂停并请你在审批卡里确认。
 
 ### 2.4 手动安装（不想用 setup.cmd 时）
 
@@ -191,6 +192,7 @@ REUSE_LLM_TIMEOUT=180
 |---|---|
 | 回答 Prompt | `/console` → Prompt 配置中心 → `answer_system`，保存新版本并激活 |
 | 知识抽取 Prompt / JSON Schema | `/console` → Prompt 配置中心 → `knowledge_extract` |
+| Agentic RAG Prompt | `/console` → Prompt 配置中心 → `agent_system`（多步检索规则、引用、何时提议写入知识） |
 | 检索 top-k（单次请求） | `/api/ask` 请求体 `top_k`，控制台/助手默认用 `REUSE_TOP_K` |
 | 知识库版本 / 回滚 / 来源移除 | `/console` 的“知识库版本历史”和来源列表 |
 | LLM 网关地址与模型 ID | `.env` 后重启；Prompt Center 里的模型字段也可按 Prompt 覆盖模型名 |

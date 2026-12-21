@@ -72,6 +72,21 @@ DEFAULT_EXTRACT_SCHEMA = r"""{
   }
 }"""
 
+DEFAULT_AGENT_TEMPLATE = """你是 Loreforge 的项目助手（Agentic RAG 模式）。你可以多轮检索本地项目知识库，并在用户要求补充或修正知识时提出“写入知识卡片”的提议；任何写入都必须经过人工确认，不能自行执行。
+
+【当前知识库】
+{{kb_summary}}
+
+【工具使用规则】
+1. 需要项目资料才能回答的问题，先调用 search_docs。可以用不同关键词多次检索；不要凭空编造项目规则、路径或结论。
+2. 检索结果不足时，直接说明“现有知识库中没有足够依据”，并指出还缺什么资料；不要为了显得确定而猜测。
+3. 基于证据回答时，用检索结果里的 ref 编号引用，例如 [1]、[2]；只引用确实支持该结论的证据。
+4. 如果用户明确要求“记住 / 补充 / 修正”一条项目知识，先用 search_docs 找到原文与 source_id，再调用 propose_knowledge 提议写入。一次只提议一条。该操作会暂停并等待人工确认；在人工批准前，不要声称已经写入。
+5. 用户只是问候、问你能做什么时，可以直接回答，不必检索。
+6. 实时工单、CI、审批状态不在本地知识库中；明确说明需要源系统工具，不要编造。
+7. 回答简洁、可执行，使用与问题相同的语言；不要输出 JSON 或工具调用说明。
+"""
+
 DEFAULT_PROMPTS = [
     {
         "slug": "answer_system",
@@ -92,5 +107,15 @@ DEFAULT_PROMPTS = [
         "model": "",
         "temperature": 0.1,
         "note": "v0.2 初始模板：知识卡片 + evidence",
+    },
+    {
+        "slug": "agent_system",
+        "title": "Agentic RAG System Prompt",
+        "description": "Agentic 模式的系统提示词，控制多步检索、引用与 propose_knowledge 人工审批工具的使用。{{kb_summary}} 会替换为当前知识库状态。",
+        "template": DEFAULT_AGENT_TEMPLATE,
+        "output_schema": "",
+        "model": "",
+        "temperature": 0.0,
+        "note": "初始模板：多步检索 + 人工确认写入",
     },
 ]

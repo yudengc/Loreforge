@@ -70,6 +70,7 @@
         <li><svg class="ico"><use href="#i-check"></use></svg>问规则、流程、原因、做法</li>
         <li><svg class="ico"><use href="#i-check"></use></svg>展开引用，核对原文</li>
         <li><svg class="ico"><use href="#i-check"></use></svg>实时工单 / CI 状态请走源系统</li>
+        <li><svg class="ico"><use href="#i-check"></use></svg>Agentic：多步检索 / 人工确认写入</li>
       </ul>
     </div>
 
@@ -99,6 +100,13 @@
     <div class="rt-messages" id="rt-messages" aria-live="polite"><!-- rendered by assistant.js --></div>
 
     <div class="rt-composer-wrap">
+      <div class="rt-composer-tools">
+        <div class="rt-mode-switch" id="rt-mode-switch" role="group" aria-label="回答模式">
+          <button type="button" data-rt-mode="standard" class="active" aria-pressed="true">标准 RAG</button>
+          <button type="button" data-rt-mode="agentic" aria-pressed="false">Agentic <span class="rt-mode-beta">多步</span></button>
+        </div>
+        <span class="rt-mode-hint" id="rt-mode-hint">单次检索 · 带引用证据</span>
+      </div>
       <div class="rt-composer">
         <textarea id="rt-input" rows="1" placeholder="问点什么… 例如：什么时候可以上线？" autocomplete="off"></textarea>
         <button id="rt-send" class="rt-send" type="button"><svg class="ico"><use href="#i-arrow"></use></svg>发送</button>

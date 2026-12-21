@@ -11,6 +11,7 @@ from markdown_it import MarkdownIt
 from pydantic import BaseModel, Field
 
 from . import __version__, config
+from .agentic import AgenticRAG
 from .extraction import KnowledgeExtractor
 from .graph import AssistantGraph
 from .prompts import PromptStore
@@ -24,6 +25,7 @@ prompts = PromptStore()
 store = LocalKnowledgeStore()
 assistant = AssistantGraph(store, prompts)
 extractor = KnowledgeExtractor(store, prompts)
+agentic = AgenticRAG(store, prompts)
 
 
 class IngestRequest(BaseModel):
@@ -37,6 +39,17 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1)
     thread_id: str | None = None
     top_k: int | None = None
+
+
+class AgentAskRequest(BaseModel):
+    question: str = Field(min_length=1)
+    thread_id: str | None = None
+
+
+class AgentResumeRequest(BaseModel):
+    thread_id: str = Field(min_length=1)
+    approved: bool
+    comment: str = ""
 
 
 class PromptVersionRequest(BaseModel):
@@ -78,6 +91,7 @@ def stats():
         "version": __version__, "components": _components(),
         "embedding_cache": str(config.EMBED_CACHE), "llm_base_url": config.LLM_BASE_URL,
         "llm_model": config.LLM_MODEL if config.llm_configured() else "",
+        "agentic_available": config.llm_configured(),
         "top_k": config.TOP_K, "chunk_size": config.CHUNK_SIZE, "chunk_overlap": config.CHUNK_OVERLAP,
         "checkpoint_db": str(config.CHECKPOINT_DB),
     })
@@ -201,6 +215,26 @@ def ask(req: AskRequest):
         raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"查询失败：{exc}")
+
+
+@app.post("/api/agent/ask")
+def agent_ask(req: AgentAskRequest):
+    try:
+        return agentic.ask(req.question, thread_id=req.thread_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Agentic 查询失败：{exc}")
+
+
+@app.post("/api/agent/resume")
+def agent_resume(req: AgentResumeRequest):
+    try:
+        return agentic.resume(req.thread_id, approved=req.approved, comment=req.comment)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Agentic 审批恢复失败：{exc}")
 
 
 README_SHELL = """<!doctype html>
